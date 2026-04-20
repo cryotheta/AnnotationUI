@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICD-10 Data Annotation Platform</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Base Styles -->
+    <link rel="stylesheet" href="style.css">
+    <!-- PapaParse for CSV parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- VIEW 1: Upload View -->
+        <div id="upload-view" class="view active">
+            <div class="header">
+                <h1>Data Annotation Platform</h1>
+                <p>Upload a CSV file to begin annotating</p>
+            </div>
+            
+            <div class="upload-zone" id="drop-zone">
+                <i data-lucide="upload-cloud" class="upload-icon"></i>
+                <div class="upload-text">
+                    <strong>Click to upload</strong> or drag and drop<br>
+                    <span>CSV files only</span>
+                </div>
+                <input type="file" id="file-input" accept=".csv" class="hidden-input">
+            </div>
+        </div>
+
+        <!-- VIEW 2: Config View -->
+        <div id="config-view" class="view">
+            <div class="header">
+                <h1>Column Configuration</h1>
+                <p>Map the columns from your CSV</p>
+            </div>
+            
+            <div class="config-card">
+                <div class="form-group">
+                    <label for="uid-select">Unique Identifier (UID) Column</label>
+                    <select id="uid-select" class="premium-select">
+                        <option value="">Select a column...</option>
+                    </select>
+                    <small>Used to track which record is being annotated</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="text-select">Main Clinical Text Column</label>
+                    <select id="text-select" class="premium-select">
+                        <option value="">Select a column...</option>
+                    </select>
+                    <small>The text to display for the annotator to review</small>
+                </div>
+
+                <button id="start-btn" class="btn btn-primary btn-large" disabled>
+                    Start Annotation
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW 3: Annotation View -->
+        <div id="annotation-view" class="view">
+            <div class="top-nav">
+                <div class="nav-left">
+                    <button id="back-btn" class="icon-btn" title="Back to upload">
+                        <i data-lucide="home"></i>
+                    </button>
+                    <div class="progress-indicator">
+                        <span id="progress-text">Record 1 of 100</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill" style="width: 1%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-right">
+                    <button id="export-btn" class="btn btn-outline" title="Export current progress to CSV">
+                        <i data-lucide="download"></i>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="pagination-container">
+                <div id="pagination-bubbles" class="pagination-bubbles">
+                    <!-- Bubbles injected via JS -->
+                </div>
+            </div>
+
+            <div class="workspace">
+                <!-- Left Panel: Text Viewer -->
+                <div class="panel text-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">
+                            <i data-lucide="file-text"></i>
+                            Clinical Note
+                        </h2>
+                        <span id="record-uid" class="badge">UID: 12345</span>
+                    </div>
+                    <div class="panel-content">
+                        <div id="clinical-text" class="text-content">
+                            <!-- Text injected via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Annotation Form -->
+                <div class="panel annotation-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">
+                            <i data-lucide="tag"></i>
+                            Diagnosis Codes
+                        </h2>
+                    </div>
+                    <div class="panel-content">
+                        
+                        <!-- Primary Diagnosis -->
+                        <div class="input-section">
+                            <label class="section-label">Primary Diagnosis (Select One)</label>
+                            <p class="section-desc">Choose the condition most prominently addressed or that drove the admission.</p>
+                            <select id="primary-diagnosis" class="premium-select">
+                                <option value="">-- No Primary Diagnosis Selected --</option>
+                                <!-- Injected via JS -->
+                            </select>
+                        </div>
+
+                        <hr class="divider">
+
+                        <!-- Secondary Diagnoses -->
+                        <div class="input-section">
+                            <label class="section-label">Secondary Diagnoses (Select Multiple)</label>
+                            <p class="section-desc">Include all active F-codes influencing clinical management.</p>
+                            
+                            <div class="search-box">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="secondary-search" placeholder="Filter codes...">
+                            </div>
+
+                            <div id="secondary-list" class="checkbox-list">
+                                <!-- Checkboxes injected via JS -->
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="panel-footer">
+                        <button id="prev-btn" class="btn btn-secondary">
+                            <i data-lucide="arrow-left"></i>
+                            Previous
+                        </button>
+                        <button id="next-btn" class="btn btn-primary">
+                            Save &amp; Next
+                            <i data-lucide="check"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
